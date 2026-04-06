@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Snake Game</title>
+  </head>
+
+  <body style="background-color: black;">
+    <div style="display: flex; align-items: flex-start; gap: 20px;">
+        <canvas id="canvas" width="480" height="480" style="border: 2px solid white;"></canvas>
+
+        <div style="color: white; font-family: 'Times New Roman'; font-size: 20px;">
+            <h1>Mini Snake Game</h1>
+            <h2>Score</h2>
+            <p id="score">0</p>
+        </div>
+    </div>
+
+    <script>
+        let canvas = document.getElementById("canvas");
+        let ctx = canvas.getContext("2d");
+
+        let rows = 20;
+        let cols = 20;
+
+        let snake = [{ 
+            x: 19,
+            y: 3 
+        }];
+
+        let food;
+
+        let score = 0;
+
+        let cellWidth = canvas.width / cols;
+        let cellHeight = canvas.height / rows;
+        let direction = 'LEFT';
+        let foodCollected = false;
+
+        placeFood();
+
+        setInterval(gameLoop, 150); //interval rate = x ms 
+        document.addEventListener('keydown', keyDown); //"hört" auf tasten
+
+        draw();
+
+        function draw() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+
+            snake.forEach(part => add(part.x, part.y));
+
+            ctx.fillStyle = "red";
+            add(food.x, food.y); //Food als rotes quadrat im raster
+
+            requestAnimationFrame(draw);
+        }
+
+        function testGameOver() {
+
+            let firstPart = snake[0]; //Array für den ersten (nullsten) Teil der Schlange 
+            let otherParts = snake.slice(1); //Array für alle anderen Teile der Schlange (bzw. wo der erste Teil fehlt)
+            let duplicatePart = otherParts.find(part => part.x == firstPart.x && part.y == firstPart.y); //sucht ob Teile der restl. Schlange mit 
+            // den x- und y-Koordinaten des ersten Teils der Schlange identisch sind und speichert es als Variable 
+
+            if (snake[0].x < 0 ||
+                snake[0].x > cols - 1 ||
+                snake[0].y < 0 ||
+                snake[0].y > rows - 1 || // Wenn: Schlange gegen die Wand läuft oder
+                duplicatePart // x und y koordination eines Teils mit einem anderen Teil der Schlange identisch ist 
+            ) {
+                placeFood(); 
+                snake = [{
+                    x: 19,
+                    y: 3
+                }];
+                direction = 'LEFT'; // Dann: platziere Food randomly, setze Schlange auf Ursprungsposition und laufe wieder nach left 
+                score = 0; //setzt score wieder auf null 
+                document.getElementById("score").innerText  = score; //aktualisiert angezeigten score 
+            }
+        }
+
+        function placeFood() {
+            let randomX = Math.floor(Math.random() * cols);
+            let randomY = Math.floor(Math.random() * rows); //places food randomly in raster
+
+            food = {
+                x: randomX,
+                y: randomY
+            };
+        }
+
+        function add(x, y) {
+            ctx.fillRect(x * cellWidth, y * cellHeight, cellWidth - 1, cellHeight - 1);
+        }
+
+        function shiftSnake() {
+            for (let i = snake.length - 1; i > 0; i--) {
+                const part = snake[i];
+                const lastPart = snake[i - 1];
+                part.x = lastPart.x;
+                part.y = lastPart.y;
+            }
+        }
+
+        function gameLoop() {
+            testGameOver();
+            
+            if (foodCollected) {
+                snake = [{
+                    x: snake[0].x,
+                    y: snake[0].y
+                }, ...snake]; //Schleife um Schlange zu erweitern, wenn Futter gegessen wurde 
+
+                foodCollected = false; //ändert variable food wieder zu false damir schleife beendet wird
+            }
+
+            shiftSnake(); 
+
+            
+            if (direction  == 'LEFT') {
+                snake[0].x--;
+            }
+
+            if (direction  == 'RIGHT') {
+                snake[0].x++;
+            }
+
+            if (direction  == 'UP') {
+                snake[0].y--;
+            }
+
+            if (direction  == 'DOWN') {
+                snake[0].y++;
+            }
+        
+            if (snake[0].x == food.x &&
+                snake[0].y == food.y) {
+                foodCollected = true; //Futter einsammeln
+                score++; //score um 1 erhöhen
+                document.getElementById("score").innerText = score; //Anzeige aktualisieren
+
+                placeFood(); //Futter neu platzieren
+            }
+        }
+
+            function keyDown(e) {
+                if (e.keyCode == 37) {
+                direction = 'LEFT';
+                }
+                if (e.keyCode == 38) {
+                direction = 'UP';
+                }
+                if (e.keyCode == 39) {
+                direction = 'RIGHT';
+                }
+                if (e.keyCode == 40) {
+                direction = 'DOWN';
+                } //definiert funktionen auf entsprechenden tasten 
+            }  
+    </script>
+  </body>
+</html>
